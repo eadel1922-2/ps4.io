@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" manifest="../cache.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS4 — محركات الإصدارات القديمة</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%;background:linear-gradient(180deg,#00439C 0%,#0070D1 380px,#001F54 100%);color:#dcecff;font:15px/1.6 "Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif}
+  a{color:#4aa3e8;text-decoration:none}
+  #bar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(0,28,80,.82);border-bottom:1px solid #16242f}
+  #bar b{font-style:italic;font-size:18px;color:#fff}
+  #bar a{margin-inline-start:auto;padding:6px 12px;border-radius:20px;background:linear-gradient(90deg,#0070d1,#00439c);color:#fff;font-size:13px;font-weight:600}
+  #card{max-width:620px;margin:48px auto;padding:26px 22px;border-radius:16px;background:linear-gradient(180deg,#073489,#05286b);border:1px solid #1b2a38;text-align:center}
+  #card h1{margin:0 0 6px;font-size:21px;color:#fff}
+  #card p{margin:0 0 18px;color:#8ba0b4;font-size:13px}
+  #spinner{width:46px;height:46px;margin:6px auto 18px;border:4px solid #1b2a38;border-top-color:#00a2ff;border-right-color:#0070d1;border-radius:50%;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #msgs{font-size:15px;font-weight:700;color:#e8c07f;min-height:24px;margin:0}
+  .fw{display:inline-block;margin-top:12px;padding:5px 16px;border:1px solid #31e678;border-radius:30px;color:#b5ffd0;background:#0b2818;letter-spacing:1px;font-size:12px;font-weight:700}
+  .hint{color:#7f93a8;font-size:12px;margin-top:18px}
+  #console,#out,#state{display:none}
+  body.log #console,body.log #out{display:block;white-space:pre-wrap;text-align:left;background:#0d1118;border:1px solid #1b2a38;border-radius:8px;padding:10px 12px;max-height:60vh;overflow:auto;font:12px/1.45 Consolas,monospace;color:#cfe6ff;margin:14px 0 0}
+  body.log #spinner{display:none}
+
+  /* ---- الإصدارات المتاحة للحقن ---- */
+  #fws{max-width:780px;margin:0 auto 40px;padding:0 18px}
+  #fws h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6d8297;margin:0 0 10px;text-align:center}
+  #fws .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  #fws .chip{padding:4px 10px;border-radius:20px;background:#0d1118;border:1px solid #1b2a38;color:#8ba0b4;font-size:11.5px;font-weight:700}
+  #fws .chip.dim{opacity:.5}
+  #fws .chip.here{background:rgba(111,211,160,.14);border-color:#6fd3a0;color:#7ff0bb;box-shadow:0 0 16px rgba(111,211,160,.3)}
+  body.log #fws{display:none}
+</style>
+</head>
+<body>
+<div id="bar"><b>PS4 · Legacy Host</b><a href="../index.html">الرئيسية</a></div>
+
+<div id="card">
+  <div id="spinner"></div>
+  <h1>جارٍ تحميل محرك الحقن المناسب…</h1>
+  <p>يتم اختيار المحرك تلقائياً حسب إصدار جهازك (5.05 – 11.02)</p>
+  <p id="msgs"></p>
+  <span class="fw" id="fwBadge">…</span>
+  <div class="hint">لا تغلق المتصفح أثناء الحقن — إن فشل التحميل فأعد فتح المتصفح.</div>
+  <pre id="console"></pre>
+  <pre id="out"></pre>
+  <div id="state"></div>
+</div>
+
+<div id="fws">
+  <h2>الإصدارات المتاحة للحقن · 5.05 – 14.00</h2>
+  <div class="row" id="fwRow"></div>
+</div>
+
+<!-- hidden counters used by the bundled engines -->
+<span id="passCounter" style="display:none">0</span>
+<span id="failCounter" style="display:none">0</span>
+
+<script src="../firmware.js"></script>
+<script>
+(function () {
+  var row = document.getElementById("fwRow");
+  if (!row || !window.PS4_FW) return;
+  var d = window.PS4_FW.detect(navigator.userAgent);
+  window.PS4_FW.list.forEach(function (f) {
+    var el = document.createElement("span");
+    el.className = "chip" +
+      (f.group === "legacy" ? "" : " dim") +
+      (d.info && d.info.key === f.key ? " here" : "");
+    el.textContent = f.fw;
+    el.title = f.engineName +
+      (f.group === "legacy" ? " — محرك قديم" : " — صفحة أخرى");
+    row.appendChild(el);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var uaFull = navigator.userAgent;
+  var match = uaFull.match(/PlayStation 4[ \/]([\d.]+)/i);
+  var fwVersion = match ? match[1] : "Unknown";
+  var fwNum = match ? parseFloat(match[1]) : NaN;
+  var msgs = document.getElementById("msgs");
+  var badge = document.getElementById("fwBadge");
+  badge.textContent = "FW " + fwVersion;
+
+  document.title = "PS4 " + fwVersion + " — Legacy Host";
+
+  function onScriptError() {
+    msgs.textContent = "المحتوى غير موجود — امسح بيانات المتصفح وأعد تثبيت الكاش ثم حاول مجدداً.";
+  }
+
+  if (!match) {
+    document.addEventListener("DOMContentLoaded", function () {
+      msgs.textContent = "هذه الصفحة تعمل فقط على متصفح PS4 (الإصدارات 5.05 حتى 11.02).";
+    });
+    return;
+  }
+
+  function loadScript(src, type) {
+    var s = document.createElement("script");
+    if (type) s.type = type;
+    s.src = src;
+    s.onerror = onScriptError;
+    document.head.appendChild(s);
+    return s;
+  }
+
+  /* 6.72 has its own self-contained GoldHEN host page. */
+  if (fwNum === 6.72 || fwNum === 6.71) {
+    location.replace("672goldhen/index.html");
+    return;
+  }
+
+  if (fwNum === 5.05 || fwNum === 5.07) {
+    loadScript("505/exploit.js");
+    return;
+  }
+
+  if (fwNum >= 7.00 && fwNum <= 8.52) {
+    loadScript("700/alert.js", "module");
+    return;
+  }
+
+  if (fwNum >= 9.00 && fwNum <= 9.60) {
+    loadScript("900/alert.js", "module");
+    return;
+  }
+
+  if (fwNum >= 10.00 && fwNum <= 11.02) {
+    var s = loadScript("css/main.js");
+    s.onload = function () {
+      setTimeout(function () {
+        try { doJb(); } catch (e) {
+          msgs.textContent = "خطأ في تشغيل المحرك: " + e;
+        }
+      }, 500);
+    };
+    return;
+  }
+
+  msgs.textContent = "الإصدار " + fwVersion + " غير مدعوم في هذه الصفحة. استخدم الصفحة الرئيسية.";
+})();
+</script>
+</body>
+</html>
