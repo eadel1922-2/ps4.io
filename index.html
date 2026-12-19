@@ -342,15 +342,18 @@
     try { localStorage.setItem("ps4_pl", plChoice); } catch (e) {}
 
     function withPl(url) {
-        var u = new URL(url, location.href);
-        u.searchParams.set("pl", plChoice);
-        return u.pathname.split("/").pop() + u.search;
+        var sep = url.indexOf("?") === -1 ? "?" : "&";
+        if (/[?&]pl=/.test(url)) {
+            return url.replace(/([?&]pl=)[^&]*/, "$1" + encodeURIComponent(plChoice));
+        }
+        return url + sep + "pl=" + encodeURIComponent(plChoice);
     }
 
     var base = info ? FW.target(info) : "jb.html";
     var target = withPl(base + location.search);
+    function plLabel() { return plChoice === "nexhen" ? "nexHEN v1.10" : "GoldHEN v2.4b18.13"; }
     function go() {
-        setState("جاري تحميل الحقن (" + (plChoice === "nexhen" ? "nexHEN" : "GoldHEN") + ")...", "warn");
+        setState("جاري التحويل إلى الحقن (" + plLabel() + ")...", "warn");
         location.replace(target);
     }
 
@@ -361,7 +364,7 @@
             b.className = "plopt" + (b.getAttribute("data-pl") === plChoice ? " on" : "");
         }
         var cta = document.getElementById("cta");
-        if (cta) cta.textContent = "Start Jailbreak — " + (plChoice === "nexhen" ? "nexHEN" : "GoldHEN");
+        if (cta) cta.textContent = "بدء الحقن — " + plLabel();
         target = withPl(base + location.search);
         var nav = document.querySelectorAll('#navbar nav a[href*="jb.html"]');
         for (var j = 0; j < nav.length; j++) {
@@ -378,6 +381,9 @@
                 plChoice = btn.getAttribute("data-pl") || "goldhen";
                 try { localStorage.setItem("ps4_pl", plChoice); } catch (e) {}
                 syncPl();
+                if (supported) {
+                    setState("تم اختيار " + plLabel() + " — اضغط زر بدء الحقن للمتابعة", "ok");
+                }
             });
         })(plBtns[k]);
     }
@@ -385,69 +391,47 @@
     if (ctaBtn) ctaBtn.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); go(); });
     syncPl();
 
-    function waitForTap(msg, action) {
-        setState(msg, "warn");
-        function fire() {
-            window.removeEventListener("click", fire);
-            window.removeEventListener("keydown", fire);
-            action();
-        }
-        window.addEventListener("click", fire);
-        window.addEventListener("keydown", fire);
-    }
-
+    /* ---- No automatic redirect! User always chooses GoldHEN or nexHEN first ---- */
     if (!supported) {
-        setState("UNSUPPORTED FIRMWARE", "bad");
+        setState("دعم غير مضمون (" + (key || "unknown") + ") — اختر الحمولة ثم اضغط زر بدء الحقن", "bad");
         target = withPl("jb.html" + location.search);
-        waitForTap("دعم غير مضمون (" + (key || "unknown") + ") — اضغط X أو انقر للتشغيل على أي حال", go);
-        return;
+    } else {
+        setState("اختر GoldHEN أو nexHEN ثم اضغط زر بدء الحقن", "ok");
     }
-
-    if (info.engine !== "core") { go(); return; }
 
     var ac = window.applicationCache;
     if (!ac || !document.documentElement.hasAttribute("manifest")) {
-        go();
+        setCache("جاهز للاختيار (بدون تحويل تلقائي)", true);
     } else if (!navigator.onLine) {
-        setCache("offline -- من الذاكرة المؤقتة", true);
-        waitForTap("OFFLINE — اضغط Start للبدء (" + (plChoice === "nexhen" ? "nexHEN" : "GoldHEN") + ")", go);
+        setCache("offline -- جاهز بلا اتصال", true);
     } else if (ac.status === ac.IDLE) {
-        setCache("cached -- ready", true);
-        waitForTap("READY — اضغط Start للبدء (" + (plChoice === "nexhen" ? "nexHEN" : "GoldHEN") + ")", go);
+        setCache("cached -- جاهز بلا اتصال", true);
     } else if (ac.status === ac.UPDATEREADY) {
         try { ac.swapCache(); } catch (e) {}
-        setCache("update downloaded", true);
-        waitForTap("UPDATE READY — اضغط X أو انقر لإعادة التحميل والتشغيل",
-                   function () { location.reload(); });
+        setCache("تم تحميل تحديث جديد — أعد تحميل الصفحة إذا رغبت", true);
     } else {
-        setCache("checking cache...");
+        setCache("جاري فحص الكاش...");
         ac.addEventListener("downloading",
-            function () { setCache("caching for offline (أول تشغيل)..."); }, false);
+            function () { setCache("جاري الحفظ للعمل بلا اتصال..."); }, false);
         ac.addEventListener("progress", function (e) {
             if (e && e.total)
-                setCache("caching " + Math.round((e.loaded / e.total) * 100) + "%");
+                setCache("جاري التحميل للكاش " + Math.round((e.loaded / e.total) * 100) + "%");
         }, false);
         ac.addEventListener("cached", function () {
-            setCache("cached for offline use", true);
-            waitForTap("CACHED (أول تشغيل) — اضغط X أو انقر للتشغيل", go);
+            setCache("تم الحفظ للعمل بلا اتصال — جاهز", true);
         }, false);
         ac.addEventListener("updateready", function () {
             try { ac.swapCache(); } catch (e) {}
-            setCache("update downloaded", true);
-            waitForTap("UPDATE READY — اضغط X أو انقر لإعادة التحميل والتشغيل",
-                       function () { location.reload(); });
+            setCache("تم تحميل تحديث جديد — أعد تحميل الصفحة لتطبيقه", true);
         }, false);
         ac.addEventListener("noupdate", function () {
             setCache("cached -- جاهز بلا اتصال", true);
-            waitForTap("READY — اضغط Start للبدء (" + (plChoice === "nexhen" ? "nexHEN" : "GoldHEN") + ")", go);
         }, false);
         ac.addEventListener("error", function () {
-            setCache("cache unavailable");
-            waitForTap("CACHE FAILED — اضغط X أو انقر للتشغيل على أي حال", go);
+            setCache("الكاش غير متاح حالياً");
         }, false);
         ac.addEventListener("obsolete", function () {
-            setCache("cache obsolete");
-            waitForTap("CACHE OBSOLETE — اضغط X أو انقر للتشغيل", go);
+            setCache("الكاش قديم");
         }, false);
     }
 })();
