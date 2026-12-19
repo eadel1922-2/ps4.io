@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PlayStation 4 Jailbreak Suite · الحقن</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; min-height: 100%;
+        background: linear-gradient(180deg, #041d4d 0%, #0058b8 380px, #021230 100%);
+        color: #dcecff;
+        font: 15px/1.5 "Segoe UI", "Tahoma", "Noto Sans Arabic", "Helvetica Neue", Arial, system-ui, sans-serif;
+        text-align: center;
+      }
+      a { color: #5fb6ff; text-decoration: none; }
+      a:hover { color: #9cd3ff; }
+
+      #navbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 11px 22px;
+        background: rgba(2, 18, 48, 0.9);
+        border-bottom: 1px solid rgba(95, 182, 255, 0.18);
+      }
+      #navbar .logo {
+        display: flex; align-items: center; gap: 10px;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        font-style: italic; font-weight: 800; font-size: 20px; color: #fff; white-space: nowrap;
+      }
+      #navbar nav { display: flex; gap: 6px; }
+      #navbar nav a { padding: 6px 14px; border-radius: 20px; color: #b3c9e0; font-size: 13px; font-weight: 600; }
+      #navbar nav a[aria-current] {
+        background: linear-gradient(90deg, #0080ee, #0049a3);
+        color: #fff;
+      }
+
+      /* ---- لوحة الإصدارات ---- */
+      #fwPanel { max-width: 780px; margin: 14px auto 0; padding: 0 18px; }
+      #fwPanel .fp-card {
+        background: rgba(3, 22, 58, 0.72); border: 1px solid rgba(95, 180, 255, 0.22);
+        border-radius: 14px; padding: 12px 15px;
+      }
+      #fwPanel .fp-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 10px; flex-wrap: wrap; margin-bottom: 9px;
+      }
+      #fwPanel h2 {
+        margin: 0; font-size: 12px; font-weight: 700; color: #a7c6e4;
+        direction: rtl; unicode-bidi: isolate;
+      }
+      #fwPanel .fp-now { font-size: 12px; color: #9db8d4; direction: rtl; unicode-bidi: isolate; }
+      #fwPanel .fp-now b { color: #7ff0bb; }
+      #fwChips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+      .fw-chip {
+        padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700;
+        background: #081224; border: 1px solid rgba(90, 140, 195, 0.25); color: #8da6c0;
+        white-space: nowrap;
+      }
+      .fw-chip.inline { border-color: rgba(0, 145, 255, 0.5); color: #7bc6ff; }
+      .fw-chip.other { opacity: 0.65; }
+      .fw-chip.here {
+        background: rgba(111, 240, 174, 0.16); border-color: rgba(111, 240, 174, 0.65);
+        color: #80ffbe; opacity: 1;
+        box-shadow: 0 0 12px rgba(111, 240, 174, 0.3);
+      }
+      #fwNote {
+        margin: 9px 0 0; font-size: 11px; color: #8da9c6;
+        direction: rtl; text-align: right;
+      }
+      #fwNote b { color: #c4daf0; }
+
+      /* ---- Animated Stage (Loading vs Success) ---- */
+      @keyframes spinCW {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+      @keyframes spinCCW {
+        from { transform: rotate(360deg); }
+        to   { transform: rotate(0deg); }
+      }
+      @keyframes imgFloat {
+        0%, 100% { transform: scale(1); filter: brightness(1); }
+        50%      { transform: scale(1.028); filter: brightness(1.08); }
+      }
+      @keyframes scanSweep {
+        0%   { top: -18%; opacity: 0; }
+        18%  { opacity: 0.9; }
+        82%  { opacity: 0.9; }
+        100% { top: 108%; opacity: 0; }
+      }
+      @keyframes barSlide {
+        0%   { transform: translateX(-100%); }
+        100% { transform: translateX(260%); }
+      }
+      @keyframes textPulse {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.58; }
+      }
+      @keyframes successPop {
+        0%   { transform: scale(0.45); opacity: 0; }
+        65%  { transform: scale(1.12); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes successRipple {
+        0%   { transform: scale(0.75); opacity: 0.85; }
+        100% { transform: scale(1.65); opacity: 0; }
+      }
+      @keyframes checkDraw {
+        from { stroke-dashoffset: 60; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes doneGlow {
+        0%, 100% { box-shadow: 0 0 0 2px rgba(92,240,165,.75), 0 0 28px rgba(70,235,150,.38); }
+        50%      { box-shadow: 0 0 0 3px rgba(125,255,190,.95), 0 0 46px rgba(70,235,150,.62); }
+      }
+
+      #stage {
+        max-width: 440px; margin: 22px auto 16px; padding: 0 18px;
+      }
+      .shot-wrap {
+        position: relative; width: 290px; height: 290px; margin: 0 auto;
+        border-radius: 26px; padding: 12px;
+      }
+      /* Dual animated rings shown ONLY while loading */
+      .ring-outer {
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        border-radius: 30px;
+        border: 3px solid rgba(0, 162, 255, 0.2);
+        border-top-color: #00d4ff;
+        border-right-color: #0080ff;
+        animation: spinCW 2.2s linear infinite;
+      }
+      .ring-inner {
+        position: absolute; top: 7px; left: 7px; right: 7px; bottom: 7px;
+        border-radius: 26px;
+        border: 2px dashed rgba(95, 200, 255, 0.35);
+        border-bottom-color: #42e8ff;
+        animation: spinCCW 3.4s linear infinite;
+      }
+      .img-box {
+        position: relative; width: 100%; height: 100%;
+        border-radius: 20px; overflow: hidden;
+        border: 2px solid rgba(110, 200, 255, 0.45);
+        box-shadow: 0 18px 46px rgba(0, 12, 48, 0.6);
+        background: #041638;
+      }
+      .img-box img {
+        display: block; width: 100%; height: 100%; object-fit: cover;
+        animation: imgFloat 2.6s ease-in-out infinite;
+      }
+      /* Scanning beam sweeping vertically during loading */
+      .scan-beam {
+        position: absolute; left: 0; right: 0; height: 18%;
+        background: linear-gradient(180deg, rgba(0,212,255,0) 0%, rgba(0,212,255,0.48) 50%, rgba(0,212,255,0) 100%);
+        animation: scanSweep 2.1s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      /* Success overlay (HIDDEN during loading, ANIMATES when body.done) */
+      .success-overlay {
+        display: none;
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(4, 34, 24, 0.38);
+        align-items: center; justify-content: center;
+      }
+      .success-ripple {
+        position: absolute; top: 50%; left: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%;
+        border: 3px solid #6ff0ae;
+        animation: successRipple 1.8s ease-out infinite;
+      }
+      .success-badge {
+        position: relative; width: 92px; height: 92px; border-radius: 50%;
+        background: linear-gradient(135deg, #16c978, #0b8a52);
+        border: 3px solid #b5ffd8;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 32px rgba(60, 240, 150, 0.7);
+        animation: successPop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+      }
+      .success-badge svg path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 0;
+        animation: checkDraw 0.65s ease-out 0.15s both;
+      }
+
+      /* Progress bar */
+      .pbar {
+        width: 290px; height: 8px; margin: 18px auto 12px;
+        border-radius: 10px; overflow: hidden;
+        background: rgba(4, 20, 46, 0.85);
+        border: 1px solid rgba(90, 175, 255, 0.3);
+        position: relative;
+      }
+      .pbar-fill {
+        position: absolute; top: 0; left: 0; height: 100%; width: 38%;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #0078e8, #00e0ff, #0078e8);
+        animation: barSlide 1.45s ease-in-out infinite;
+      }
+
+      /* Caption */
+      #consoleCap {
+        font-size: 17px; font-weight: 800; color: #d8eeff;
+        margin: 0 0 8px; direction: rtl; unicode-bidi: isolate;
+        animation: textPulse 1.5s ease-in-out infinite;
+      }
+      #consoleCap .cap-done, #consoleCap .cap-fail { display: none; }
+
+      .pl-badge-wrap { margin: 6px 0 0; }
+      #plBadge {
+        font-size: 12px; font-weight: 700; color: #a7d8ff;
+        background: rgba(0, 112, 209, 0.24);
+        border: 1px solid rgba(0, 168, 255, 0.45);
+        padding: 5px 14px; border-radius: 20px; display: inline-block;
+      }
+
+      /* Small bottom spinner while running */
+      #spin {
+        width: 34px; height: 34px; margin: 14px auto 0;
+        border: 3px solid rgba(255, 255, 255, 0.14);
+        border-top-color: #00d4ff;
+        border-right-color: #0080ff;
+        border-radius: 50%;
+        animation: spinCW 0.85s linear infinite;
+      }
+
+      #msg {
+        margin: 12px auto 0; font-size: 15px; font-weight: 600; color: #ffd4ce;
+        direction: rtl; unicode-bidi: isolate; display: none;
+      }
+
+      /* ===== DONE STATE: STOP loading motion, START success motion ===== */
+      body.done .ring-outer,
+      body.done .ring-inner,
+      body.done .scan-beam,
+      body.done #spin {
+        animation: none !important;
+        display: none !important;
+      }
+      body.done .img-box {
+        border-color: #6ff0ae;
+        animation: doneGlow 2.4s ease-in-out infinite;
+      }
+      body.done .img-box img {
+        animation: none !important;
+        transform: scale(1);
+        filter: brightness(0.92);
+      }
+      body.done .success-overlay {
+        display: flex;
+      }
+      body.done .pbar {
+        border-color: rgba(111, 240, 174, 0.65);
+      }
+      body.done .pbar-fill {
+        animation: none !important;
+        width: 100%;
+        transform: none;
+        background: linear-gradient(90deg, #10b968, #7ff5bc, #10b968);
+      }
+      body.done #consoleCap {
+        animation: none !important;
+        color: #7ff5bc;
+        font-size: 20px;
+        text-shadow: 0 0 22px rgba(111, 240, 174, 0.6);
+      }
+      body.done #consoleCap .cap-loading { display: none; }
+      body.done #consoleCap .cap-done { display: inline; }
+
+      /* ===== FAIL STATE ===== */
+      body.fail .ring-outer,
+      body.fail .ring-inner,
+      body.fail .scan-beam,
+      body.fail #spin {
+        animation: none !important;
+        display: none !important;
+      }
+      body.fail .img-box {
+        border-color: #ff8e80;
+        box-shadow: 0 0 0 2px rgba(255, 130, 115, 0.4), 0 0 26px rgba(255, 90, 70, 0.3);
+      }
+      body.fail .img-box img { animation: none !important; }
+      body.fail .pbar-fill {
+        animation: none !important; width: 100%; transform: none;
+        background: linear-gradient(90deg, #b83b2e, #ff7c6e);
+      }
+      body.fail #consoleCap { animation: none !important; color: #ff9c90; }
+      body.fail #consoleCap .cap-loading { display: none; }
+      body.fail #consoleCap .cap-fail { display: inline; }
+      body.fail #msg { display: block; }
+
+      /* ===== LOG VIEW ===== */
+      #wrap { padding: 0; }
+      #state, #out { display: none; }
+      body.log #fwPanel, body.log #stage, body.log #spin, body.log #msg { display: none; }
+      body.log #wrap { padding: 14px 18px; text-align: left; }
+      body.log #state { display: block; font-size: 20px; font-weight: 700; color: #fff; margin: 0 0 8px; }
+      body.log #out {
+        display: block; white-space: pre-wrap; font: 12px/1.45 Consolas, monospace;
+        background: #0d1118; border: 1px solid #1b2a38; border-radius: 8px;
+        padding: 10px 12px; height: calc(100vh - 141px); overflow-y: auto;
+      }
+      .ok, .safe { color: #6ff0ae; }
+      .bad, .danger { color: #ff968a; }
+      .warn { color: #ffd97a; }
+      code { color: #6fb4ff; }
+    </style>
+  </head>
+  <body>
+    <div id="navbar">
+      <div class="logo">
+        <svg viewBox="0 0 56 56" width="32" height="32" aria-hidden="true">
+          <polygon points="16,6 6,27 26,27" fill="#20E397"/>
+          <circle cx="37" cy="17" r="9.5" fill="#F95459"/>
+          <rect x="6" y="33" width="19" height="19" rx="4" fill="#F77ABB"/>
+          <g stroke="#0096FF" stroke-width="5.5" stroke-linecap="round">
+            <line x1="26.5" y1="33.5" x2="44.5" y2="51.5"/>
+            <line x1="44.5" y1="33.5" x2="26.5" y2="51.5"/>
+          </g>
+        </svg>
+        PS4 Suite
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a aria-current="page" href="#">Inject</a>
+        <a href="?log=1">Log</a>
+      </nav>
+    </div>
+
+    <div id="fwPanel">
+      <div class="fp-card">
+        <div class="fp-head">
+          <h2>الإصدارات المتاحة للحقن · 4.74 – 14.04</h2>
+          <span class="fp-now" id="fwNow"></span>
+        </div>
+        <div id="fwChips"></div>
+        <p id="fwNote"></p>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div class="shot-wrap">
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <div class="img-box">
+          <img src="hero_custom.jpg" alt="PlayStation 4 Jailbreak">
+          <div class="scan-beam"></div>
+          <div class="success-overlay">
+            <div class="success-ripple"></div>
+            <div class="success-badge">
+              <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true">
+                <path fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M12 27 L22 37 L40 16"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pbar"><div class="pbar-fill"></div></div>
+
+      <div id="consoleCap">
+        <span class="cap-loading">جاري تحميل الحقن وتجهيز الجهاز...</span>
+        <span class="cap-done">تم التعديل — تعديل الجهاز الآن مكتمل ✓</span>
+        <span class="cap-fail">تعذر إتمام التعديل — أعد تشغيل الجهاز وحاول مجدداً</span>
+      </div>
+      <div class="pl-badge-wrap"><span id="plBadge"></span></div>
+    </div>
+
+    <div id="spin"></div>
+    <div id="msg">Restart your console — أعد تشغيل جهازك</div>
+    <div id="wrap">
+      <div id="state"></div>
+      <div id="out"></div>
+    </div>
+
+    <script src="firmware.js"></script>
+    <script>
+      (function () {
+        var FW = window.PS4_FW;
+        var params = new URLSearchParams(location.search);
+        var forced = params.get("force") === "1";
+        var preview = params.get("preview");
+        var d = FW.detect(navigator.userAgent);
+
+        /* Payload selection (GoldHEN / nexHEN) */
+        var PL_NAMES = { goldhen: "payload.bin", nexhen: "nexhen.bin" };
+        var plChoice = (params.get("pl") || localStorage.getItem("ps4_pl") || "goldhen").toLowerCase();
+        if (!PL_NAMES[plChoice]) plChoice = "goldhen";
+        try { localStorage.setItem("ps4_pl", plChoice); } catch (e) {}
+        var badge = document.getElementById("plBadge");
+        if (badge) badge.textContent = "Payload: " + (plChoice === "nexhen" ? "nexHEN v1.10" : "GoldHEN v2.4b18.13");
+        var navLinks = document.querySelectorAll('#navbar nav a');
+        for (var n = 0; n < navLinks.length; n++) {
+          var a = navLinks[n];
+          var href = a.getAttribute("href");
+          if (!href || href === "#") continue;
+          try {
+            var u = new URL(href, location.href);
+            if (u.pathname.split("/").pop() === "jb.html" || href.indexOf("log=1") !== -1 || href.indexOf("index.html") !== -1) {
+              u.searchParams.set("pl", plChoice);
+              a.setAttribute("href", u.pathname.split("/").pop() + u.search);
+            }
+          } catch (e) {}
+        }
+
+        var chips = document.getElementById("fwChips");
+        FW.list.forEach(function (f) {
+          var el = document.createElement("span");
+          var samePage = f.engine === "core";
+          el.className = "fw-chip " + (samePage ? "inline" : "other") +
+            (d.info && d.info.key === f.key ? " here" : "");
+          el.textContent = f.fw;
+          el.title = f.engineName + (samePage
+            ? " — متاح للحقن من هذه الصفحة"
+            : " — عبر " + FW.target(f));
+          chips.appendChild(el);
+        });
+
+        var now = document.getElementById("fwNow");
+        if (now) {
+          now.innerHTML = d.info
+            ? "جهازك: <b>" + d.key + "</b> &middot; " + d.info.engineName
+            : "لم يتم التعرف على إصدار الجهاز";
+        }
+        var note = document.getElementById("fwNote");
+        if (note) {
+          var here = FW.list.filter(function (f) { return f.engine === "core"; }).length;
+          note.innerHTML = "<b>" + here + "</b> إصداراً تُحقن من هذه الصفحة (11.50 – 13.52). " +
+            "باقي الإصدارات (4.74 – 11.02 و14.00 – 14.04) لها صفحاتها الخاصة " +
+            "وتُفتح تلقائياً من الصفحة الرئيسية.";
+        }
+
+        /* Desktop preview mode: ?preview=loading | ?preview=done | ?preview=fail */
+        if (preview === "done") { document.body.className = "done"; return; }
+        if (preview === "fail") { document.body.className = "fail"; return; }
+        if (preview === "loading") { return; }
+
+        if (!forced && d.info && FW.target(d.info) !== "jb.html") {
+          location.replace(FW.target(d.info) + location.search);
+          return;
+        }
+
+        var boot = document.createElement("script");
+        boot.type = "module";
+        boot.src = "jb.js?v=10";
+        document.head.appendChild(boot);
+      })();
+    </script>
+  </body>
+</html>

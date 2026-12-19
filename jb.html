@@ -1,227 +1,169 @@
 <!doctype html>
-<html lang="en" manifest="cache.appcache">
+<html lang="ar" manifest="cache.appcache">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PlayStation 4 Jailbreak Suite</title>
+    <title>PlayStation 4 Jailbreak Suite · GoldHEN</title>
     <style>
       * { box-sizing: border-box; }
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        min-height: 100%;
-        background: linear-gradient(180deg, #00439C 0%, #0070D1 420px, #001F54 100%);
-        color: #dcecff;
+      html, body {
+        margin: 0; padding: 0; min-height: 100%;
+        background: radial-gradient(circle at 50% 0%, #171d28 0%, #06080d 42%, #000000 100%);
+        color: #e4eef9;
         font: 15px/1.5 "Segoe UI", "Tahoma", "Noto Sans Arabic", "Helvetica Neue", Arial, system-ui, sans-serif;
+        text-align: center;
       }
-      a { color: #4aa3e8; text-decoration: none; }
-      a:hover { color: #8cc8ff; }
+      a { color: #5eb8ff; text-decoration: none; }
+      a:hover { color: #a0d6ff; }
 
       #navbar {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 18px;
-        background: rgba(0, 45, 105, 0.92);
-        border-bottom: 1px solid #16242f;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 24px;
+        background: rgba(4, 5, 8, 0.94);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 6px 26px rgba(0, 0, 0, 0.75);
       }
       #navbar .logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        display: flex; align-items: center; gap: 10px;
         font-family: "Helvetica Neue", Arial, sans-serif;
-        font-style: italic;
-        font-weight: 700;
-        font-size: 19px;
-        letter-spacing: 0.4px;
-        color: #fff;
-        white-space: nowrap;
+        font-style: italic; font-weight: 800; font-size: 20px;
+        color: #fff; white-space: nowrap;
       }
-      #navbar nav { margin-left: auto; display: flex; gap: 6px; }
-      #navbar nav a { padding: 6px 12px; border-radius: 20px; color: #9db1c4; font-size: 13px; }
+      #navbar nav { display: flex; align-items: center; gap: 6px; }
+      #navbar nav a { padding: 6px 14px; border-radius: 20px; color: #b3c9e0; font-size: 13px; font-weight: 600; }
       #navbar nav a[aria-current] {
-        background: linear-gradient(90deg, #0070d1, #00439c);
+        background: linear-gradient(90deg, #0082f3, #0047a3);
         color: #fff;
-        font-weight: 600;
       }
+      .audio-btn {
+        padding: 6px 13px; border-radius: 20px; cursor: pointer;
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(16,20,28,.9); color: #e4eef9;
+        font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap;
+      }
+      .audio-btn.muted { opacity: .62; color: #9db1c4; }
 
-      /* running: a spinner under the navbar. jb.js sets body.done / body.fail / body.log. */
-      #spin {
-        position: fixed;
-        top: calc(50% + 20px);
-        left: 50%;
-        width: 46px;
-        height: 46px;
-        margin: -23px 0 0 -23px;
-        border: 4px solid #1b2a38;
-        border-top-color: #00a2ff;
-        border-right-color: #0070d1;
-        border-radius: 50%;
-        animation: spin 0.9s linear infinite;
+      #fwPanel { max-width: 780px; margin: 14px auto 0; padding: 0 18px; }
+      #fwPanel .fp-card {
+        background: linear-gradient(180deg, rgba(16,20,28,.92), rgba(5,6,9,.96));
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 14px; padding: 12px 14px;
       }
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-      #msg {
-        position: static;
-        margin: 8px auto 18px;
-        text-align: center;
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.3px;
-        color: #ffb2a8;
-        display: none;
-      }
-      #wrap { padding: 0; }
-      #state,
-      #out { display: none; }
+      #fwPanel .fp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+      #fwPanel h2 { margin: 0; font-size: 12px; font-weight: 700; color: #b2c8e0; direction: rtl; }
+      #fwPanel .fp-now { font-size: 12px; color: #9db8d4; direction: rtl; }
+      #fwPanel .fp-now b { color: #7ff0bb; }
+      #fwChips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+      .fw-chip { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #0a0d14; border: 1px solid rgba(255,255,255,.13); color: #8da6c0; }
+      .fw-chip.inline { border-color: rgba(0,145,255,.45); color: #76c2ff; }
+      .fw-chip.other { opacity: .62; }
+      .fw-chip.here { background: rgba(111,240,174,.16); border-color: rgba(111,240,174,.6); color: #80ffbe; opacity: 1; box-shadow: 0 0 12px rgba(111,240,174,.28); }
+      #fwNote { margin: 9px 0 0; font-size: 11px; color: #8ba0b4; direction: rtl; text-align: right; }
+      #fwNote b { color: #c4daf0; }
 
-      body.done #spin { display: none; }
-      body.fail #spin { display: none; }
-      body.fail #msg { display: block; }
-
-      /* ?log=1 -- the full step log, styled like the landing. */
-      body.log #spin,
-      body.log #msg { display: none; }
-      body.log #wrap { padding: 14px 18px; }
-      body.log #state {
-        display: block;
-        font-size: 21px;
-        font-weight: 700;
-        color: #fff;
-        margin: 0 0 8px;
-      }
-      body.log #out {
-        display: block;
-        white-space: pre-wrap;
-        font: 12px/1.45 Consolas, monospace;
-        background: #0d1118;
-        border: 1px solid #1b2a38;
-        border-radius: 8px;
-        padding: 10px 12px;
-        height: calc(100vh - 141px);
-        overflow-y: auto;
-      }
-      .ok, .safe { color: #6fd3a0; }
-      .bad, .danger { color: #e08a7f; }
-      .warn { color: #e8c07f; }
-      code { color: #6fb4ff; }
-    
-      /* ---- مشاهد الحالة: بداية هادئة، حركة أثناء التنفيذ، ونجاح ثابت ---- */
+      /* ---- Enlarged Animated Stage ---- */
       #consoleShot {
-        display:flex; flex-direction:column; align-items:center; gap:13px;
-        width:min(390px,82vw); margin:18px auto 26px;
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        width: min(560px, 92vw); margin: 20px auto 28px;
       }
       #consoleShot .scene {
-        position:relative; width:100%; aspect-ratio:4 / 5; overflow:hidden;
-        border-radius:20px; isolation:isolate; background:#03112c;
-        border:1px solid rgba(112,190,255,.42);
-        box-shadow:0 22px 60px rgba(0,12,48,.58), 0 0 28px rgba(0,112,209,.18);
+        position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+        border-radius: 26px; isolation: isolate; background: #040507;
+        border: 1.5px solid rgba(255,255,255,.24);
+        box-shadow: 0 28px 72px rgba(0,0,0,.92), 0 0 38px rgba(0,165,255,.22);
       }
       #consoleShot .scene-frame {
-        position:absolute; inset:0; display:block; width:100%; height:100%;
-        object-fit:cover; opacity:0; transform:scale(1.015);
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        display: block; width: 100%; height: 100%;
+        object-fit: cover; opacity: 0;
       }
-      #consoleShot .frame-start { opacity:1; }
-      #consoleShot .frame-work { opacity:0; }
-      #consoleShot .frame-success { opacity:0; }
-      #consoleShot .frame-fail { opacity:0; }
-      body.loading #consoleShot .frame-start { animation:sceneLeave 1.25s ease forwards; }
-      body.loading #consoleShot .frame-work {
-        animation:sceneEnter 1.25s .25s ease forwards, workFloat 5.5s 1.5s ease-in-out infinite alternate;
-      }
+      #consoleShot .frame-start { opacity: 1; }
+      body.loading #consoleShot .frame-start { animation: sceneLeave 1.3s ease forwards; }
+      body.loading #consoleShot .frame-work { animation: sceneEnter 1.2s .25s ease forwards, workFloat 5.5s 1.4s ease-in-out infinite alternate; }
       body.done #consoleShot .frame-start,
       body.done #consoleShot .frame-work,
+      body.done #consoleShot .frame-fail,
       body.fail #consoleShot .frame-start,
-      body.fail #consoleShot .frame-work { opacity:0; animation:none; }
-      body.done #consoleShot .frame-success {
-        opacity:1; transform:scale(1); animation:successReveal .75s cubic-bezier(.2,.8,.2,1) both;
+      body.fail #consoleShot .frame-work,
+      body.fail #consoleShot .frame-success { opacity: 0; animation: none; }
+      body.done #consoleShot .scene {
+        border-color: #6ff0ae;
+        box-shadow: 0 28px 72px rgba(0,0,0,.92), 0 0 46px rgba(70,235,150,.38);
       }
-      body.fail #consoleShot .scene { border-color:rgba(255,105,97,.68); box-shadow:0 22px 60px rgba(48,6,10,.62), 0 0 32px rgba(255,75,75,.28); }
-      body.fail #consoleShot .frame-start { opacity:0; animation:none; }
-      body.fail #consoleShot .frame-fail { opacity:1; transform:scale(1); animation:failReveal .55s ease-out both; }
-      #consoleShot .scene-glow {
-        position:absolute; inset:-30%; pointer-events:none; opacity:0;
-        background:linear-gradient(110deg,transparent 35%,rgba(0,190,255,.17) 50%,transparent 65%);
-        transform:translateX(-65%);
+      body.done #consoleShot .frame-success { opacity: 1; animation: successReveal .7s cubic-bezier(.2,.8,.2,1) both; }
+      body.fail #consoleShot .scene {
+        border-color: rgba(255,105,97,.72);
+        box-shadow: 0 28px 72px rgba(0,0,0,.92), 0 0 40px rgba(255,70,70,.36);
       }
-      body.loading #consoleShot .scene-glow { opacity:1; animation:scanGlow 3.4s ease-in-out infinite; }
-      body.done #consoleShot .scene-glow { opacity:0; animation:none; }
-      body.fail #consoleShot .scene-glow { opacity:0; animation:none; }
-      #consoleShot .cap {
-        min-height:29px; font-size:16px; font-weight:750; letter-spacing:.2px;
-        color:#cfeaff; text-align:center; direction:rtl; unicode-bidi:isolate;
-      }
-      #consoleShot .cap .cap-done, #consoleShot .cap .cap-fail { display:none; }
-      body.done #consoleShot .cap .cap-loading,
-      body.fail #consoleShot .cap .cap-loading { display:none; }
-      body.done #consoleShot .cap .cap-done { display:inline; }
-      body.fail #consoleShot .cap .cap-fail { display:inline; color:#ff9e92; }
-      body.done #consoleShot .cap { color:#7ff0bb; font-size:20px; font-weight:800; text-shadow:0 0 22px rgba(127,240,187,.38); }
-      #stageCap { color:#9dbfe3; font-size:12px; direction:rtl; text-align:center; }
-      body.done #stageCap { color:#7ff0bb; }
-      body.fail #stageCap { color:#ff9e92; }
-      .activity-track { width:min(260px,72%); height:4px; overflow:hidden; border-radius:9px; background:rgba(100,160,220,.18); }
-      .activity-track span { display:block; width:34%; height:100%; border-radius:9px; background:linear-gradient(90deg,#0070d1,#48d6ff); }
-      body.loading .activity-track span { animation:progressSweep 1.25s ease-in-out infinite; }
-      body.done .activity-track span { width:100%; background:#43d69a; animation:none; }
-      body.fail .activity-track span { width:100%; background:#e87979; animation:none; }
-      .payload-row { text-align:center; margin:-8px 0 12px; }
-      #plBadge { font-size:12px; color:#9fd3ff; background:rgba(0,112,209,.18); border:1px solid rgba(0,162,255,.35); padding:5px 12px; border-radius:20px; display:inline-block; }
-      body.log #consoleShot, body.log .payload-row { display:none; }
-      @keyframes sceneLeave { to { opacity:0; transform:scale(1.045); } }
-      @keyframes sceneEnter { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:scale(1); } }
-      @keyframes workFloat { from { transform:scale(1); } to { transform:scale(1.045); } }
-      @keyframes failReveal { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:scale(1); } }
-      @keyframes successReveal { from { opacity:0; transform:scale(.94); filter:brightness(.65); } to { opacity:1; transform:scale(1); filter:brightness(1); } }
-      @keyframes scanGlow { 0% { transform:translateX(-65%); } 100% { transform:translateX(65%); } }
-      @keyframes progressSweep { 0% { transform:translateX(-120%); } 100% { transform:translateX(420%); } }
-      @media (prefers-reduced-motion:reduce) {
-        #consoleShot *, .activity-track span { animation:none !important; transition:none !important; }
-        body.loading #consoleShot .frame-start { opacity:0; }
-        body.loading #consoleShot .frame-work { opacity:1; transform:none; }
-      }
-      #msg { direction:rtl; unicode-bidi:isolate; }
+      body.fail #consoleShot .frame-fail { opacity: 1; animation: failReveal .55s ease-out both; }
 
-      /* ---- لوحة الإصدارات المتاحة للحقن ---- */
-      #fwPanel { max-width:760px; margin:14px auto 0; padding:0 18px; }
-      #fwPanel .fp-card {
-        background:rgba(0,25,70,.55); border:1px solid #16242f;
-        border-radius:14px; padding:12px 14px;
+      #consoleShot .scene-glow {
+        position: absolute; inset: -30%; pointer-events: none; opacity: 0;
+        background: linear-gradient(110deg, transparent 35%, rgba(0,190,255,.18) 50%, transparent 65%);
+        transform: translateX(-65%);
       }
-      #fwPanel .fp-head {
-        display:flex; align-items:baseline; justify-content:space-between;
-        gap:10px; flex-wrap:wrap; margin-bottom:9px;
+      body.loading #consoleShot .scene-glow { opacity: 1; animation: scanGlow 3.2s ease-in-out infinite; }
+      body.done #consoleShot .scene-glow, body.fail #consoleShot .scene-glow { opacity: 0; animation: none; }
+
+      #consoleShot .cap {
+        min-height: 36px; font-size: 22px; font-weight: 800; letter-spacing: .2px;
+        color: #eef5ff; text-align: center; direction: rtl; unicode-bidi: isolate;
       }
-      #fwPanel h2 {
-        margin:0; font-size:11.5px; font-weight:700; letter-spacing:.13em;
-        text-transform:uppercase; color:#7f93a8;
+      #consoleShot .cap .cap-done, #consoleShot .cap .cap-fail { display: none; }
+      body.done #consoleShot .cap .cap-loading, body.fail #consoleShot .cap .cap-loading { display: none; }
+      body.done #consoleShot .cap .cap-done { display: inline; }
+      body.fail #consoleShot .cap .cap-fail { display: inline; color: #ff9e92; }
+      body.done #consoleShot .cap { color: #7ff0bb; font-size: 26px; text-shadow: 0 0 24px rgba(127,240,187,.52); }
+
+      #stageCap { color: #c9ddf2; font-size: 15px; font-weight: 700; direction: rtl; text-align: center; }
+      body.done #stageCap { color: #7ff0bb; }
+      body.fail #stageCap { color: #ff9e92; }
+
+      .activity-track { width: min(400px, 84%); height: 6px; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.14); }
+      .activity-track span { display: block; width: 34%; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #0082f3, #48d6ff, #ffd24d); }
+      body.loading .activity-track span { animation: progressSweep 1.25s ease-in-out infinite; }
+      body.done .activity-track span { width: 100%; background: #43d69a; animation: none; }
+      body.fail .activity-track span { width: 100%; background: #e86b6b; animation: none; }
+
+      #spin {
+        width: 38px; height: 38px; margin: 0 auto 14px;
+        border: 3.5px solid rgba(255,255,255,.14);
+        border-top-color: #00d4ff; border-right-color: #ffd24d;
+        border-radius: 50%; animation: spin 0.9s linear infinite;
       }
-      #fwPanel .fp-now { font-size:12px; color:#8ba0b4; }
-      #fwPanel .fp-now b { color:#7ff0bb; }
-      #fwChips { display:flex; flex-wrap:wrap; gap:5px; }
-      .fw-chip {
-        padding:4px 9px; border-radius:20px; font-size:11px; font-weight:700;
-        background:#0d1118; border:1px solid #1b2a38; color:#7f93a8;
-        white-space:nowrap;
+      body.done #spin, body.fail #spin { display: none; animation: none; }
+      #msg {
+        margin: 8px auto 18px; text-align: center; font-size: 16px; font-weight: 700;
+        color: #ffb2a8; direction: rtl; display: none;
       }
-      .fw-chip.inline { border-color:rgba(0,112,209,.42); color:#5fb0f0; }
-      .fw-chip.other  { opacity:.62; }
-      .fw-chip.here {
-        background:rgba(111,211,160,.16); border-color:rgba(111,211,160,.55);
-        color:#7ff0bb; opacity:1;
-        box-shadow:0 0 12px rgba(111,211,160,.25);
+      body.fail #msg { display: block; }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes sceneLeave { to { opacity: 0; transform: scale(1.045); } }
+      @keyframes sceneEnter { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+      @keyframes workFloat { from { transform: scale(1); } to { transform: scale(1.05); } }
+      @keyframes successReveal { from { opacity: 0; transform: scale(.93); } to { opacity: 1; transform: scale(1); } }
+      @keyframes failReveal { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+      @keyframes scanGlow { 0% { transform: translateX(-65%); } 100% { transform: translateX(65%); } }
+      @keyframes progressSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
+
+      #wrap { padding: 0; }
+      #state, #out { display: none; }
+      body.log #fwPanel, body.log #consoleShot, body.log #spin, body.log #msg { display: none; }
+      body.log #wrap { padding: 14px 18px; text-align: left; }
+      body.log #state { display: block; font-size: 20px; font-weight: 700; color: #fff; margin: 0 0 8px; }
+      body.log #out {
+        display: block; white-space: pre-wrap; font: 12px/1.45 Consolas, monospace;
+        background: #080a0f; border: 1px solid rgba(255,255,255,.14); border-radius: 8px;
+        padding: 10px 12px; height: calc(100vh - 141px); overflow-y: auto;
       }
-      #fwNote { margin:9px 0 0; font-size:11px; color:#8ba0b4; direction:rtl; text-align:right; }
-      #fwNote b { color:#9db1c4; }
-      body.log #fwPanel { display:none; }
+      .ok, .safe { color: #6fd3a0; } .bad, .danger { color: #e08a7f; } .warn { color: #e8c07f; } code { color: #6fb4ff; }
     </style>
   </head>
   <body class="loading">
     <div id="navbar">
-      <div class="logo" style="margin-bottom:0">
-        <svg viewBox="0 0 56 56" width="34" height="34" aria-hidden="true">
+      <div class="logo">
+        <svg viewBox="0 0 56 56" width="32" height="32" aria-hidden="true">
           <polygon points="16,6 6,27 26,27" fill="#20E397"/>
           <circle cx="37" cy="17" r="9.5" fill="#F95459"/>
           <rect x="6" y="33" width="19" height="19" rx="4" fill="#F77ABB"/>
@@ -230,19 +172,20 @@
             <line x1="44.5" y1="33.5" x2="26.5" y2="51.5"/>
           </g>
         </svg>
-        PS4
+        PS4 Suite
       </div>
       <nav>
         <a href="index.html">Home</a>
         <a aria-current="page" href="#">Inject</a>
         <a href="?log=1">Log</a>
+        <button type="button" id="bgmBtn" class="audio-btn" aria-label="تشغيل أو كتم الصوت">🔊 موسيقى</button>
       </nav>
     </div>
-    
+
     <div id="fwPanel">
       <div class="fp-card">
         <div class="fp-head">
-          <h2 dir="rtl">الإصدارات المتاحة للحقن · 4.74 – 14.04</h2>
+          <h2>الإصدارات المتاحة للحقن · 4.74 – 14.04</h2>
           <span class="fp-now" id="fwNow"></span>
         </div>
         <div id="fwChips"></div>
@@ -250,79 +193,39 @@
       </div>
     </div>
 
-    <section id="consoleShot" aria-live="polite" aria-label="حالة عملية التحميل">
-      <div class="scene" id="scene">
-        <img class="scene-frame frame-start" src="loading-start.webp" alt="بدء تجهيز جهاز PlayStation 4">
-        <img class="scene-frame frame-work" src="loading-active.webp" alt="جاري تجهيز الجهاز">
-        <img class="scene-frame frame-success" src="loading-success.webp" alt="اكتمل التجهيز بنجاح">
-        <img class="scene-frame frame-fail" src="loading-fail.webp" alt="فشلت عملية الحقن">
+    <section id="consoleShot" aria-live="polite">
+      <div class="scene">
+        <img class="scene-frame frame-start" src="loading-start.webp" alt="بداية تجهيز PS4">
+        <img class="scene-frame frame-work" src="loading-active.webp" alt="جاري تجهيز الحقن">
+        <img class="scene-frame frame-success" src="loading-success.webp" alt="تم الحقن بنجاح">
+        <img class="scene-frame frame-fail" src="loading-fail.webp" alt="فشل الحقن">
         <span class="scene-glow" aria-hidden="true"></span>
       </div>
       <div class="cap">
-        <span class="cap-loading">جاري تجهيز الجهاز... يرجى الانتظار</span>
-        <span class="cap-done">اكتملت العملية بنجاح <span aria-hidden="true">✓</span></span>
+        <span class="cap-loading">جاري تجهيز الجهاز وحقن GoldHEN...</span>
+        <span class="cap-done">تم التعديل بنجاح — GoldHEN يعمل الآن ✓</span>
         <span class="cap-fail">لم تكتمل العملية — راجع السجل ثم أعد المحاولة</span>
       </div>
       <div id="stageCap">تهيئة الاتصال وتجهيز الذاكرة</div>
       <div class="activity-track" aria-hidden="true"><span></span></div>
     </section>
-    <div class="payload-row"><span id="plBadge"></span></div>
+
     <div id="spin"></div>
     <div id="msg">Restart your console — أعد تشغيل جهازك</div>
     <div id="wrap">
       <div id="state"></div>
       <div id="out"></div>
     </div>
+
+    <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
     <script src="firmware.js"></script>
     <script>
       (function () {
         var FW = window.PS4_FW;
         var params = new URLSearchParams(location.search);
         var forced = params.get("force") === "1";
-        var d = FW.detect(navigator.userAgent);
-
-        /* Payload selection (GoldHEN / nexHEN) */
-        var PL_NAMES = { goldhen: "payload.bin", nexhen: "nexhen.bin" };
-        var plChoice = (params.get("pl") || localStorage.getItem("ps4_pl") || "goldhen").toLowerCase();
-        if (!PL_NAMES[plChoice]) plChoice = "goldhen";
-        try { localStorage.setItem("ps4_pl", plChoice); } catch (e) {}
-        var badge = document.getElementById("plBadge");
-        if (badge) badge.textContent = "Payload: " + (plChoice === "nexhen" ? "nexHEN v1.10" : "GoldHEN v2.4b18.13");
-        var navLinks = document.querySelectorAll('#navbar nav a');
-        navLinks.forEach(function (a) {
-          var href = a.getAttribute("href");
-          if (!href || href === "#") return;
-          try {
-            var u = new URL(href, location.href);
-            if (u.pathname.split("/").pop() === "jb.html" || href.indexOf("log=1") !== -1 || href.indexOf("jb.html") !== -1 || href.indexOf("index.html") !== -1) {
-              u.searchParams.set("pl", plChoice);
-              a.setAttribute("href", u.pathname.split("/").pop() + u.search);
-            }
-          } catch (e) {}
-        });
-
-
         var preview = params.get("preview");
-        if (preview === "done") {
-          document.body.className = "done";
-          var sc1 = document.getElementById("stageCap");
-          if (sc1) sc1.textContent = "تم الحقن بنجاح — يمكنك الآن إغلاق المتصفح";
-          return;
-        }
-        if (preview === "fail") {
-          document.body.className = "fail";
-          var sc2 = document.getElementById("stageCap");
-          if (sc2) sc2.textContent = "حدث خطأ أثناء التنفيذ — أعد تشغيل الجهاز وحاول مجدداً";
-          return;
-        }
-        if (preview === "start" || preview === "loading") { return; }
-
-        /* هذه الصفحة تشغّل محرك 663/lapse/poops فقط. لو كان الجهاز إصداراً
-           تملكه صفحة أخرى (legacy أو 14.00) وجّهه إليها قبل تحميل jb.js. */
-        if (!forced && d.info && FW.target(d.info) !== "jb.html") {
-          location.replace(FW.target(d.info) + location.search);
-          return;
-        }
+        var d = FW.detect(navigator.userAgent);
 
         var chips = document.getElementById("fwChips");
         FW.list.forEach(function (f) {
@@ -331,12 +234,8 @@
           el.className = "fw-chip " + (samePage ? "inline" : "other") +
             (d.info && d.info.key === f.key ? " here" : "");
           el.textContent = f.fw;
-          el.title = f.engineName + (samePage
-            ? " — متاح للحقن من هذه الصفحة"
-            : " — عبر " + FW.target(f));
           chips.appendChild(el);
         });
-
         var now = document.getElementById("fwNow");
         if (now) {
           now.innerHTML = d.info
@@ -347,14 +246,62 @@
         if (note) {
           var here = FW.list.filter(function (f) { return f.engine === "core"; }).length;
           note.innerHTML = "<b>" + here + "</b> إصداراً تُحقن من هذه الصفحة (11.50 – 13.52). " +
-            "باقي الإصدارات (4.74 – 11.02 و14.00 – 14.04) لها صفحاتها الخاصة " +
-            "وتُفتح تلقائياً من الصفحة الرئيسية.";
+            "باقي الإصدارات (4.74 – 11.02 و14.00 – 14.04) لها صفحاتها الخاصة وتُفتح تلقائياً من الصفحة الرئيسية.";
+        }
+
+        if (preview === "done") {
+          document.body.className = "done";
+          document.getElementById("stageCap").textContent = "اكتمل الحقن بنجاح — يمكنك إغلاق المتصفح";
+          return;
+        }
+        if (preview === "fail") {
+          document.body.className = "fail";
+          document.getElementById("stageCap").textContent = "حدث خطأ أثناء التنفيذ — أعد تشغيل الجهاز وحاول مجدداً";
+          return;
+        }
+        if (preview === "start" || preview === "loading") { return; }
+
+        if (!forced && d.info && FW.target(d.info) !== "jb.html") {
+          location.replace(FW.target(d.info) + location.search);
+          return;
         }
 
         var boot = document.createElement("script");
         boot.type = "module";
         boot.src = "jb.js?v=10";
         document.head.appendChild(boot);
+      })();
+      (function () {
+        var audio = document.getElementById("bgm");
+        var btn = document.getElementById("bgmBtn");
+        if (!audio || !btn) return;
+        audio.volume = 0.35;
+        var muted = false;
+        try { muted = localStorage.getItem("ps4_bgm_muted") === "1"; } catch (e) {}
+        function sync() {
+          audio.muted = muted;
+          btn.className = "audio-btn" + (muted ? " muted" : "");
+          btn.textContent = muted ? "🔇 صامت" : "🔊 موسيقى";
+        }
+        function tryPlay() {
+          if (muted) return;
+          var p = audio.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          muted = !muted;
+          try { localStorage.setItem("ps4_bgm_muted", muted ? "1" : "0"); } catch (e) {}
+          sync(); if (!muted) tryPlay();
+        });
+        sync(); tryPlay();
+        function unlock() {
+          if (!muted) tryPlay();
+          document.removeEventListener("click", unlock);
+          document.removeEventListener("keydown", unlock);
+        }
+        document.addEventListener("click", unlock);
+        document.addEventListener("keydown", unlock);
       })();
     </script>
   </body>

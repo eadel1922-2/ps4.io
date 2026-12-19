@@ -1,11 +1,10 @@
 CACHE MANIFEST
 # PS4 Jailbreak Suite - offline cache for firmware 4.74 - 14.04
-# build 2026-12-19e - disabled auto-redirect on HOME + manual GoldHEN/nexHEN selection
+# build 2026-12-19h - GoldHEN-only + auto-redirect + Mario dark UI + boss bgm.mp3
 # legacy/672goldhen/ has its own cache.manifest (about 1.6 MB) and is cached separately.
 # hero.webp and the unused slopkit chain files stay online-only to keep the cache under 5 MB.
 
 index.html
-home-hero.webp
 jb.html
 firmware.js
 jb.js
@@ -16,13 +15,13 @@ ps4_offsets.js
 rpc_worker.js
 console.jpg
 console2.jpg
-loading-start.webp
-loading-active.webp
-loading-success.webp
 loading-fail.webp
+loading-success.webp
+loading-active.webp
+loading-start.webp
+home-hero.webp
 payload.bin
 goldhen.bin
-nexhen.bin
 patches/1150.bin
 patches/1200.bin
 patches/1250.bin
