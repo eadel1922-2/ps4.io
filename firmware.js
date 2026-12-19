@@ -6,8 +6,8 @@
  * page), legacy/index.html and 14/index.html (their firmware chip rows).
  * Keep it in sync with:
  *   ps4_offsets.js  -> the "core" engine (663 / lapse / poops)
- *   14/slopkit      -> the afterglow engine (14.00)
- *   legacy/         -> PSFree / slopkit multi-host (5.05 - 11.02)
+ *   14/slopkit      -> the afterglow engine (14.00 - 14.04)
+ *   legacy/         -> PSFree / slopkit multi-host (4.74 - 11.02)
  *
  * Detection uses the PS4 user agent. The UA prints the firmware number
  * verbatim (5.05, 6.72, 11.50, 13.52, 14.00), so the digits are read as
@@ -15,6 +15,9 @@
  */
 (function () {
   var LIST = [
+    /* ---- legacy multi-host: 4.74 -------------------------------------- */
+    { fw: "4.74", key: 474, engine: "legacy", group: "legacy", status: "experimental", engineName: "4.74 Legacy" },
+
     /* ---- legacy multi-host: 5.05 -------------------------------------- */
     { fw: "5.05", key: 505, engine: "legacy", group: "legacy", status: "legacy", engineName: "505 WebKit" },
     { fw: "5.07", key: 507, engine: "legacy", group: "legacy", status: "legacy", engineName: "505 WebKit" },
@@ -66,8 +69,10 @@
     { fw: "13.50", key: 1350, engine: "core", group: "core", status: "measured", engineName: "663" },
     { fw: "13.52", key: 1352, engine: "core", group: "core", status: "live", engineName: "663" },
 
-    /* ---- afterglow engine: 14.00 -------------------------------------- */
-    { fw: "14.00", key: 1400, engine: "afterglow", group: "afterglow", status: "experimental", engineName: "afterglow" }
+    /* ---- afterglow engine: 14.00 - 14.04 ------------------------------ */
+    { fw: "14.00", key: 1400, engine: "afterglow", group: "afterglow", status: "experimental", engineName: "afterglow" },
+    { fw: "14.02", key: 1402, engine: "afterglow", group: "afterglow", status: "experimental", engineName: "afterglow" },
+    { fw: "14.04", key: 1404, engine: "afterglow", group: "afterglow", status: "experimental", engineName: "afterglow" }
   ];
 
   var BY_KEY = {};
@@ -99,7 +104,7 @@
     target: target,
     groups: {
       core: "نواة هذا البناء (663 / lapse / poops)",
-      afterglow: "afterglow — 14.00",
+      afterglow: "afterglow — 14.00 – 14.04",
       legacy: "المحركات القديمة (PSFree / CSS)"
     }
   };

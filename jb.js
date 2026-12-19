@@ -46,13 +46,18 @@ function terse(s) {
   if (s.length > 140) s = s.slice(0, 140) + "...";
   return s;
 }
-
 const SHOW_LOG = params.get("log") === "1";
 if (SHOW_LOG && document.body) document.body.className = "log";
+else if (document.body) document.body.classList.add("loading");
+const stageCap = document.getElementById("stageCap");
+function setStage(text) { if (stageCap) stageCap.textContent = text; }
 function finishUI(ok) {
   if (SHOW_LOG || !document.body) return;
+  document.body.classList.remove("loading");
   document.body.className = ok ? "done" : "fail";
+  setStage(ok ? "تم الحقن بنجاح" : "فشل الحقن");
 }
+
 function mark(tag, detail) {
   const raw = detail;
   detail = terse(detail);
@@ -63,9 +68,7 @@ function mark(tag, detail) {
       .map(function (l) {
         l = esc(l);
         const c =
-          /FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(
-            l,
-          )
+          /FAIL|ERROR|THREW|REBOOT|MISS|LOST|POISON|TIMEOUT|MISMATCH|ABORTED/i.test(l)
             ? "bad"
             : /WARN|SKIP|REFUSED|COMMITTED|DIRTY/i.test(l)
               ? "warn"
@@ -156,6 +159,11 @@ let allDone = false,
     const DO_PATCH = params.get("patch") !== "0";
     const DO_PAYLOAD = params.get("payload") !== "0";
 
+    const PL_NAMES = { goldhen: "payload.bin", nexhen: "nexhen.bin" };
+    const plChoice = (params.get("pl") || localStorage.getItem("ps4_pl") || "goldhen").toLowerCase();
+    const PAYLOAD_NAME = PL_NAMES[plChoice] ? plChoice : "goldhen";
+    try { localStorage.setItem("ps4_pl", PAYLOAD_NAME); } catch (e) {}
+
     const KEEP_JB = params.get("keepjb") === "1";
 
     const NEED_K = [
@@ -188,7 +196,7 @@ let allDone = false,
 
     const KPATCH_FILE =
       "patches/" + (off.kpatch || fwKey.replace(".", "") + ".bin");
-    const PAYLOAD_FILE = off.payload || "payload.bin";
+    const PAYLOAD_FILE = PL_NAMES[PAYLOAD_NAME] || off.payload || "payload.bin";
     const needPatch = ["k_sysent_661", "k_jmp_rsi"].filter(
       (k) => off[k] === undefined,
     );
@@ -2545,14 +2553,14 @@ let allDone = false,
             let jbDone = false,
               kpDone = false,
               plDone = false,
-              jbUcred = null;
-            let jbSaved = null,
+              jbSaved = null,
               jbRestored = false;
 
             let kpatchBlob = null,
               payloadBlob = null;
             const SITES = [];
-            if (DO_PATCH) {
+            setStage("تم تحميل الباتش - جاري تجهيز الحقن");
+
               try {
                 const r = await fetch(KPATCH_FILE);
                 if (r.ok) kpatchBlob = new Uint8Array(await r.arrayBuffer());
@@ -2589,6 +2597,7 @@ let allDone = false,
               } catch (e) {
                 mark("PAYLOAD-FETCH-THREW", (e && e.message) || String(e));
               }
+              setStage("تم تحميل الحمولة - جاري الحقن...");
               mark(
                 "PAYLOAD-BLOB",
                 "file=" +
@@ -3094,6 +3103,7 @@ let allDone = false,
                   );
                   plDone = rc === 0 && handle.hi >>> 0 > 0;
                   payloadRunning = plDone;
+                  setStage("جاري تشغيل الحمولة...");
                   mark(
                     "PAYLOAD-RUN",
                     "pthread_create=" + rc + " handle=" + handle,
@@ -3173,7 +3183,6 @@ let allDone = false,
           }
         }
       }
-    }
 
     const capsBack =
       CAPS_RESTORE && capsWrote > 0 ? (0x100 - capsWrote) & 0xff : 0;
@@ -3365,3 +3374,4 @@ let allDone = false,
     } catch (eUI) {}
   }
 })();
+
